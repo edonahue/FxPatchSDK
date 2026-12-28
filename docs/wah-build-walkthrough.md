@@ -370,8 +370,8 @@ keeps the old recursion around specifically so this comparison stays
 reproducible. Reversed Decision 1 above: the biquad's "con" was in fact the
 Chamberlin SVF's own, larger problem.
 
-This is not wah-specific — `funk_machine_envelope_filter.cpp` (Q floor 1.2, 165
-cents worst case) and `harmonica.cpp` (Q floor 2.0–3.0, 51 cents) were also
+This is not wah-specific — `funk_machine_envelope_filter.cpp` (Q floor 1.2, 165.6
+cents worst case) and `harmonica.cpp` (Q floor 2.0–3.0, 51.2 cents) were also
 measurably affected and received the same fix.
 
 ### Bug 2 — the "peak gain = Q/2" premise behind Decision 2 was wrong

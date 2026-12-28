@@ -173,7 +173,7 @@ public:
         // funk_machine_envelope_filter.cpp) replaces the Chamberlin SVF this
         // used to inline: see wah-build-walkthrough.md's 2026-08-24 addendum
         // for why -- the Chamberlin form's actual resonant peak drifts from
-        // its target as Q drops, up to 51 cents at this patch's own Q floor.
+        // its target as Q drops, up to 51.2 cents at this patch's own Q floor.
         const float fcRatio = base.form1FcMax / kFormant1FcMin;
         const float f1Fc    = kFormant1FcMin * powf(fcRatio, waa);
         const dsp::BiquadCoeffs coeffs1 = dsp::rbjBandpassCoeffs(f1Fc, base.form1Q, kFs);

@@ -224,9 +224,13 @@ above wah's 1.0 and funk_machine's 1.2 — but still real and still measured
 rather than assumed.
 
 **Detuning.** Driving both formants' actual per-sample recursions with swept
-sine tones and measuring where the output truly peaks: **51 cents** worst
-case (formant-1 at Open's toe, `fc=2500 Hz, Q=3.0`; formant-2 at its fixed
-`fc=1700 Hz, Q=2.0`). Documented DSP-literature limitation of the Chamberlin
+sine tones and measuring where the output truly peaks: **51.2 cents** worst
+case (formant-2 at its fixed `fc=1700 Hz, Q=2.0`; formant-1 at Open's toe,
+`fc=2500 Hz, Q=3.0`, measures 50.2 cents, a close second). Cross-checked via
+the Chamberlin recursion's exact transfer function (the same closed-form
+`H(z)` derived for `wah_svf_accuracy_probe.cpp`; see
+`tests/harmonica_biquad_accuracy_probe.cpp`'s `oldPeakHz`), not just a
+time-domain search. Documented DSP-literature limitation of the Chamberlin
 SVF (Lazzarini & Timoney, arXiv:2111.05592) — see `wah-build-walkthrough.md`'s
 2026-08-24 addendum for the full derivation.
 

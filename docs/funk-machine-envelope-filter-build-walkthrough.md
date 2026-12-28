@@ -41,8 +41,8 @@ The existing wah patch already establishes a stable, inexpensive Chamberlin stat
 Resonance maps to Q 1.2–7.5. This is intentionally less extreme than the wah's highest settings: an envelope filter is repeatedly hit by transients, so a slightly gentler top end is more usable and safer.
 
 **Reusing wah's topology also meant reusing its bug.** The Chamberlin SVF's
-resonant peak drifts from its target as Q drops — measured up to 165 cents
-(1.65 semitones) at this effect's own Q floor of 1.2. See the 2026-08-24
+resonant peak drifts from its target as Q drops — measured up to 165.6 cents
+(1.66 semitones) at this effect's own Q floor of 1.2. See the 2026-08-24
 addendum: this patch now shares `wah.cpp`'s replacement filter instead of its
 original one.
 
@@ -263,8 +263,13 @@ found while applying this same methodology to `wah.cpp` next. Driving the
 actual per-sample recursion with swept sine tones and measuring where the
 output truly peaks (not the pole angle, which diverges from the true peak for
 this filter's zero structure at low Q) shows the resonant frequency drifts
-from its target as Q drops — **165 cents (1.65 semitones) sharp** at this
-effect's own Q floor of 1.2, `fc≈2900 Hz`. Documented DSP-literature
+from its target as Q drops — **165.6 cents (1.66 semitones) sharp** at this
+effect's own Q floor of 1.2, `fc=2900 Hz` -- verified via the Chamberlin
+recursion's exact transfer function (the same closed-form `H(z)` derived for
+`wah_svf_accuracy_probe.cpp`, reused here with this effect's own fc/Q; see
+`tests/funk_machine_biquad_accuracy_probe.cpp`'s `oldPeakHz`), not just a
+time-domain search, since wah's own figure needed correcting once checked
+that way. Documented DSP-literature
 limitation of the Chamberlin SVF (Lazzarini & Timoney, arXiv:2111.05592), not
 specific to this codebase — see `wah-build-walkthrough.md`'s 2026-08-24
 addendum, where the fix was designed first.
