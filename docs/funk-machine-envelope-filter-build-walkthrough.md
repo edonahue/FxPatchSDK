@@ -214,21 +214,26 @@ The only newlib call remaining is the `tanhf` inside `dsp::softLimit`.
 next move. It was measured and **declined**.
 
 [`tests/funk_machine_limiter_probe.cpp`](../tests/funk_machine_limiter_probe.cpp)
-drives the effect at maximum sensitivity and resonance and counts how often the
-limiter reaches its nonlinear region:
+sweeps sine frequency (55 Hz to 5 kHz), bias and all four modes, and prints the
+hottest case for each input level:
 
-| input level | output peak | samples over threshold |
-|---|---|---|
-| 0.25x | 0.196 | 0 / 51,200 |
-| 1.0x nominal | 0.554 | 0 / 51,200 |
-| 4.0x (deliberate overload) | 1.000 | 21,730 / 51,200 (42%) |
+| input peak (1.0 = full scale) | knobs | output peak | samples over threshold |
+|---|---|---|---|
+| 0.1 | default / maximum | 0.327 / 0.326 | 0% / 0% |
+| 0.25 | default / maximum | 0.815 / 0.813 | 0% / 0% |
+| 0.5 | default / maximum | 1.000 / 1.000 | 61% / 61% |
+| 1.0 | default / maximum | 1.000 / 1.000 | 81% / 81% |
+| 4.0 (deliberate overload) | default / maximum | 1.000 / 1.000 | 95% / 96% |
 
-`dsp::softLimit` passes `|x| <= 0.90` through untouched, so at real operating
-levels **the tanhf is never called** — it is linked but cold, and the
-per-sample cost is a single compare. Swapping it would buy ~2,900 bytes of
-image in a patch already at 0.86% of the 512 KB region, in exchange for
-changing the safety limiter's character. Not worth it.
+**Correction.** The first version of this probe tried a single 220 Hz sine and
+concluded that the tanhf is never called at real operating levels. That was
+wrong: 220 Hz misses the resonance. `dsp::softLimit` passes `|x| <= 0.90`
+through untouched, so up to a quarter of full scale the cost is a single
+compare. From about half of full scale, a steady note on the resonance drives
+the limiter, also with the knobs at their defaults, and `tanhf` then runs on
+the audio path.
 
-The honest conclusion is that "zero libm" is not the goal; *not calling libm on
-the audio path* is. This patch reaches that, and the linked-but-cold remainder
-is left where it is.
+These are worst cases, not typical playing, and the cost of `tanhf` on the
+pedal has not been measured. Swapping it would also save ~2,900 bytes of image,
+in exchange for changing the safety limiter's character. The limiter stays as
+it is until someone measures that cost or hears a reason to change it.

@@ -9,13 +9,14 @@
 //
 // dsp::softLimit passes |x| <= threshold through untouched, so the tanhf only
 // costs anything on overshoot. The question is how often that happens at the
-// effect's real operating levels, with sensitivity and resonance at maximum --
-// the settings that produce the hottest output.
+// effect's real operating levels. The output is hottest where the input sits
+// on the filter's resonance, so the probe sweeps frequency, bias and all four
+// modes and prints the worst case.
 //
-// Result (see docs/funk-machine-envelope-filter-build-walkthrough.md): at and
-// below nominal input the limiter never engages at all, so the tanhf is linked
-// but never called and the per-sample cost is a single compare. The swap was
-// declined on that basis.
+// Result (see docs/funk-machine-envelope-filter-build-walkthrough.md): up to a
+// quarter of full scale the limiter never engages. From half of full scale it
+// can, also with the knobs at their defaults, and then the tanhf runs. An
+// earlier version tried only 220 Hz and wrongly found it cold up to full scale.
 //
 // Build and run:
 //   g++ -std=c++20 -O2 -fsingle-precision-constant -I source
@@ -27,42 +28,73 @@
 #include <vector>
 namespace {
 constexpr float kThreshold = 0.90f;  // the value funk_machine passes
+
+struct Result {
+    float peak = 0.0f;
+    float hz = 0.0f;
+    float bias = 0.0f;
+    int mode = 0;   // presses of Hold: bass down, guitar down, guitar up, bass up
+    long over = 0;
+    long total = 0;
+};
+
+// 0.4 s of a steady sine at one setting.
+Result run(Patch* p, float scale, float hz, float sens, float res, float bias, int mode)
+{
+    p->init();
+    p->setParamValue(0, sens);
+    p->setParamValue(1, res);
+    p->setParamValue(2, bias);
+    for (int m = 0; m < mode; ++m)
+        p->handleAction(static_cast<int>(endless::ActionId::kLeftFootSwitchHold));
+
+    Result r;
+    r.hz = hz;
+    r.bias = bias;
+    r.mode = mode;
+    std::vector<float> left(128), right(128);
+    for (int blk = 0; blk < 150; ++blk) {
+        for (int i = 0; i < 128; ++i) {
+            const float t = static_cast<float>(blk * 128 + i) / 48000.0f;
+            left[i] = right[i] = scale * std::sin(2.0f * 3.14159265f * hz * t);
+        }
+        p->processAudio(std::span<float>(left.data(), left.size()),
+                        std::span<float>(right.data(), right.size()));
+        for (float s : left) {
+            const float a = std::fabs(s);
+            if (a > r.peak) r.peak = a;
+            if (a > kThreshold) ++r.over;
+            ++r.total;
+        }
+    }
+    return r;
 }
+
+// The hottest frequency, bias and mode for one input level and knob setting.
+void sweep(Patch* p, const char* knobs, float sens, float res, float scale)
+{
+    Result worst;
+    for (int mode = 0; mode < 4; ++mode)
+        for (int b = 0; b <= 4; ++b)
+            for (float hz = 55.0f; hz < 5000.0f; hz *= 1.122462f) {  // whole tones
+                const Result r = run(p, scale, hz, sens, res, 0.25f * static_cast<float>(b), mode);
+                if (r.peak > worst.peak || (r.peak == worst.peak && r.over > worst.over))
+                    worst = r;
+            }
+    std::printf("  %-8s input x%-5.2f peak_out=%.4f  over %.2f: %5.1f%%   (%.0f Hz, bias %.2f, mode %d)\n",
+                knobs, static_cast<double>(scale), static_cast<double>(worst.peak),
+                static_cast<double>(kThreshold),
+                100.0 * static_cast<double>(worst.over) / static_cast<double>(worst.total),
+                static_cast<double>(worst.hz), static_cast<double>(worst.bias), worst.mode);
+}
+}
+
 int main()
 {
     Patch* p = Patch::getInstance();
-    p->init();
-    // worst case for output level: max sensitivity, max resonance, mid bias
-    p->setParamValue(0, 1.0f);
-    p->setParamValue(1, 1.0f);
-    p->setParamValue(2, 0.5f);
-
-    for (int scaleIdx = 0; scaleIdx < 3; ++scaleIdx) {
-        const float scale = (scaleIdx == 0) ? 0.25f : (scaleIdx == 1) ? 1.0f : 4.0f;
-        p->init();
-        p->setParamValue(0, 1.0f); p->setParamValue(1, 1.0f); p->setParamValue(2, 0.5f);
-        long over = 0, total = 0;
-        float peak = 0.0f;
-        std::vector<float> l(128), r(128);
-        for (int blk = 0; blk < 400; ++blk) {
-            for (int i = 0; i < 128; ++i) {
-                const float t = static_cast<float>(blk * 128 + i) / 48000.0f;
-                const float s = scale * std::sin(2.0f * 3.14159265f * 220.0f * t);
-                l[i] = s; r[i] = s;
-            }
-            p->processAudio(std::span<float>(l.data(), l.size()),
-                            std::span<float>(r.data(), r.size()));
-            for (int i = 0; i < 128; ++i) {
-                const float a = std::fabs(l[i]);
-                if (a > peak) peak = a;
-                if (a > kThreshold) ++over;
-                ++total;
-            }
-        }
-        std::printf("  input x%-5.2f  peak_out=%.4f  samples over %.2f: %ld / %ld (%.3f%%)\n",
-                    static_cast<double>(scale), static_cast<double>(peak),
-                    static_cast<double>(kThreshold), over, total,
-                    100.0 * static_cast<double>(over) / static_cast<double>(total));
+    for (const float scale : {0.1f, 0.25f, 0.5f, 1.0f, 4.0f}) {
+        sweep(p, "default", 0.58f, 0.56f, scale);
+        sweep(p, "maximum", 1.0f, 1.0f, scale);
     }
     return 0;
 }
