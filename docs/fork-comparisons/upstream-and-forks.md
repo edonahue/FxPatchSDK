@@ -154,6 +154,9 @@ one A2-Lite model with float history and 40 % with half floats, so two models
 do not fit. Their README also warns against downloading a `.endl` straight onto
 the `ENDLESS` drive, because a partly written file gets loaded.
 
+Setup steps, the engine's cost and what adopting it would take are in
+[`nam-on-endless.md`](nam-on-endless.md).
+
 ### Other new projects (not forks)
 
 | Project | What it is |
@@ -217,6 +220,7 @@ have not.
 ## References
 
 - [`sthompsonjr-wdf.md`](sthompsonjr-wdf.md) — deep-dive on the `sthompsonjr` fork
+- [`nam-on-endless.md`](nam-on-endless.md) — notes on the neural amp forks
 - [`docs/vst-host-plan.md`](../vst-host-plan.md) — plan to adopt the VST3 audition idea
 - [`docs/endless-reference.md`](../endless-reference.md) — SDK reference, incl. known limitations
 - <https://github.com/polyend/FxPatchSDK> — upstream
