@@ -53,12 +53,38 @@ covered the 9.6 MB working buffer's capacity (`Patch::kWorkingBufferSize`
 = 2,400,000 floats) regardless. The math from the section above —
 512 KB patch image + 9.6 MB working buffer exceeding any single Cortex-M7
 variant's on-chip SRAM — points to the working buffer being backed by
-external SDRAM/PSRAM via the M7's FMC controller. See
+external SDRAM/PSRAM through an external memory controller. See
 [`patch-authoring-best-practices.md`'s §6 delay-line-cost bullet](patch-authoring-best-practices.md)
 for what that means for delay-heavy patches: an off-chip access is a
 materially bigger latency cliff than a same-chip cache/TCM miss would have
 been, and a real cycle-count measurement (see below) is the only way to
 turn that inference into a number.
+
+## Third-party hardware readings
+
+None of these were measured by this repo, so they stay out of the measurement
+table. They come from the `CLAUDE.md` of
+[`xavier-andrade/FxPatchSDK-NAMa2`](https://github.com/xavier-andrade/FxPatchSDK-NAMa2)
+(MIT), read on 2026-12-28. Its author reports them from one pedal in November
+2026, firmware version not recorded, with probe sources under `examples/`.
+
+| Item | Reported |
+| --- | --- |
+| Chip | NXP i.MX RT1050, Cortex-M7 r1p1, running at 720 MHz (15,000 cycles per sample) |
+| `processAudio` block | 128 samples, called from an interrupt |
+| Patch image, data, working buffer | external RAM at `0x80000000`, cached |
+| Caches | 32 KB data (4-way) and 32 KB instruction (2-way), 32-byte lines |
+| Cache miss to external RAM | about 186 cycles per line (one probe read 89, unexplained) |
+| Overload | somewhere above 85-90 % CPU the pedal locks until unplugged |
+| Cycle counter | patches run privileged; DWT `CYCCNT` can be enabled and read |
+
+The clock figure is disputed: the `sthompsonjr` fork states a measured 528 MHz
+(11,000 cycles per sample) without showing a method. Budget against the lower
+figure until this repo has its own reading.
+
+Two consequences. A patch can time itself and report on the LED, so no debug
+probe is needed. And an experimental patch should bypass its own heavy path
+when a call runs long.
 
 ## What we measure today
 
