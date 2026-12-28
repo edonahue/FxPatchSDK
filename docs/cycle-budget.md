@@ -86,6 +86,48 @@ Two consequences. A patch can time itself and report on the LED, so no debug
 probe is needed. And an experimental patch should bypass its own heavy path
 when a call runs long.
 
+## Measuring on the pedal with the LED
+
+No debug probe needed. This builds a measurement version of any effect:
+
+```
+scripts/build_profiler.sh effects/wah.cpp
+```
+
+Copy `build/profiler/wah/profile_wah.endl` to the pedal. It sounds and controls
+like the effect, but the LED blinks numbers instead of showing the mode. The
+effect source is not edited; the linker routes the SDK wrapper through
+[`tests/profiler/cycle_profiler.h`](../tests/profiler/cycle_profiler.h).
+**The logic is host-tested and the ARM builds link, but it has not been run on a
+pedal.**
+
+A readout takes under a minute and repeats. A digit is that many short blinks,
+and zero is one long blink.
+
+| LED | Meaning |
+| --- | --- |
+| dim cyan, held | start of a readout |
+| beige, three digits | measured clock in MHz |
+| blue, light green | average load, percent |
+| magenta, light yellow | peak load, percent |
+| solid red | four blocks in a row over 85 %: effect off, dry signal passes, press the footswitch to retry |
+| solid dark red | the cycle counter is not running |
+
+How to take a reading:
+
+1. Read the clock first. `720` or `528` would settle the disputed figure above.
+   Any other number means the counter or the method is not behaving as assumed,
+   so do not trust the percentages.
+2. Set the knobs, play, and wait for the **next** full readout: each one
+   describes the period before it.
+3. Press the footswitch to measure another mode. The figures restart.
+4. Keep the effect switched on. If bypass stops `processAudio`, the readout
+   freezes.
+
+Cycles per sample are `load x clock / 48000`. The figures cover `processAudio`
+only, include any interrupt that lands inside it, and stop at 99 %. Record them
+in the tables below with the firmware version.
+
 ## What we measure today
 
 [`scripts/analyze_effects.py`](../scripts/analyze_effects.py) and
