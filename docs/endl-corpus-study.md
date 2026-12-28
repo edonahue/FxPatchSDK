@@ -101,7 +101,7 @@ way — see
 Its `powf`+`sinf` control chain became arithmetic, the image dropped from 10,244
 to 4,508 bytes, and the measured cutoff error is 0.15 cents. The `tanhf` in its
 output limiter was measured and deliberately left: at real operating levels the
-limiter never engages, so it is linked but never called.
+limiter engages only from about half of full scale, on the filter's resonance.
 
 **Suggested practice:** treat a newlib transcendental in a per-sample path as a
 cost to justify, not a default. Where one is needed for a control-rate value,
