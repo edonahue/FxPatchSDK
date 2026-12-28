@@ -123,10 +123,10 @@ same per-block hoisting this repo already practises.
 1. **`x/(1+|x|)` as a cheap alternative to `dsp::softLimit`'s `tanhf`** — for
    drive effects where the exact `tanh` curve is not the point. Measured on
    `funk_machine_envelope_filter.cpp` and **declined there**: `softLimit` passes
-   `|x| <= threshold` through untouched, and at real operating levels that
-   effect's limiter never engages at all, so the `tanhf` is linked but never
-   called (`tests/funk_machine_limiter_probe.cpp`). The swap is still worth
-   considering for an effect whose limiter runs hot; it is not a blanket win.
+   `|x| <= threshold` through untouched, so quiet playing costs one compare.
+   Notes on the filter's resonance do reach the `tanhf` from about half of full
+   scale (`tests/funk_machine_limiter_probe.cpp`); its cost on the pedal is not
+   measured. It is not a blanket win.
 2. **Clamp helpers now use `__builtin_fminf`/`__builtin_fmaxf`** — 6 insns plus
    a branch down to 2, in code every effect runs several times per sample.
    Extracted to `source/dsp/clamp.h`; see Finding C.
