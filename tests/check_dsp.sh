@@ -36,7 +36,7 @@ BUILD_DIR="build/dsp_tests"
 mkdir -p "$BUILD_DIR"
 
 shopt -s nullglob
-TEST_FILES=(tests/dsp/*_test.cpp tests/*_acceptance_test.cpp)
+TEST_FILES=(tests/dsp/*_test.cpp tests/*_acceptance_test.cpp tests/cycle_profiler_test.cpp)
 
 if [[ ${#TEST_FILES[@]} -eq 0 ]]; then
     echo "No host-side tests found in tests/"

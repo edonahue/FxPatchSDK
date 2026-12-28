@@ -20,6 +20,10 @@ the measurement source noted, and update this doc's status section with
 what you learned (probe used, whether debug access worked, any deviations
 from the steps below).
 
+**If you only need the load of an effect**, try the LED profiler first; it needs
+no probe. See
+[`cycle-budget.md`](cycle-budget.md#measuring-on-the-pedal-with-the-led).
+
 ## Why this, and not something automatable from this environment
 
 [`cycle-budget.md`](cycle-budget.md) documents two paths to real cycle

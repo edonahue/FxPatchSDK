@@ -1,11 +1,9 @@
 # Upstream and Fork Survey
 
-**Last surveyed:** 2026-06-14. The 2026-06-13 walk found the ecosystem static;
-the 2026-06-14 follow-up walk found the opposite — `sthompsonjr` resumed
-active development, a new fork appeared, one tracked clone was deleted, and a
-non-fork reimplementation surfaced. See
-[Changes since the 2026-06-13 walk](#changes-since-the-2026-06-13-walk) below.
-Upstream itself remains dormant throughout.
+**Last surveyed:** 2026-12-28. Upstream is unchanged. The fork network doubled,
+and for the first time other people have published hardware measurements and
+their own effects. See
+[Changes since the 2026-06-14 walk](#changes-since-the-2026-06-14-walk).
 
 A note on dates: live GitHub data returned by this walk's tooling reflected
 commit timestamps past this session's own stated "today." Rather than
@@ -37,9 +35,10 @@ gravity for Endless patch authoring.
 
 <https://github.com/polyend/FxPatchSDK> — the official SDK this repo is forked from.
 
-**Status as of 2026-06-13: dormant, and this fork is fully caught up.** Reconfirmed
-at this walk — still no new commits since 2026-03-17, still no tags or releases,
-GitHub Discussions still disabled.
+**Status as of 2026-12-28: dormant, and this fork is fully caught up.** `master`
+is still `708f08d` (2026-03-17), the only other ref is the closed PR #3, and
+the issue list still holds just #1 and #4. Releases and Discussions were last
+checked on 2026-06-14.
 
 Upstream has exactly five commits, all from the initial release window:
 
@@ -95,29 +94,23 @@ whether it touched `source/Patch.h`, `internal/PatchABI.h`, or
 
 ## Fork network
 
-Upstream has six forks as of 2026-06-14 — the same count as before
-2026-06-13's `klausmobi32` addition, but the composition changed:
-`Everplay-Tech/FxPatchSDK` was deleted, `klausmobi32/FxPatchSDK` is no longer
-fork-linked (still exists as a bare, empty, unlinked repo — see the changes
-section below), and a new fork `sandroidmusic/FxPatchSDK` appeared. Two forks
-carry meaningful independent work.
+GitHub lists twelve forks of upstream as of 2026-12-28, including this one.
 
-| Fork | Own commits | Verdict |
+| Fork | Own work | Verdict |
 | --- | --- | --- |
-| [`sthompsonjr/Endless-FxPatchSDK`](https://github.com/sthompsonjr/Endless-FxPatchSDK) | 89 own (94 total, on 5 upstream) | Substantial and **active again** as of 2026-06-14 — resumed after a ~5-week gap. New DC-2/TriDimension stereo-chorus circuit family. See [`sthompsonjr-wdf.md`](sthompsonjr-wdf.md). |
-| [`andybalham/FxPatchSDK`](https://github.com/andybalham/FxPatchSDK) | 2 (atop the 5 upstream) | Small but has one genuinely useful idea — see below. Unchanged since 2026-03-22. |
-| `edonahue/FxPatchSDK` | — | This repo. |
-| [`sandroidmusic/FxPatchSDK`](https://github.com/sandroidmusic/FxPatchSDK) | 1 (atop the 5 upstream) | New fork, created 2026-07-05. Adds WASM/`.endless` compilation support. Small — one commit — but a genuinely distinct idea (a build-pipeline change, not a DSP/effect contribution) not overlapping with `sthompsonjr` or `andybalham`. Not yet substantial enough for a dedicated deep-dive; worth a look at what the WASM path actually changes if it grows. |
-| `johnnyclem/FxPatchSDK` | 0 | Plain clone, no custom work. |
-| `scarlton/FxPatchSDK` | 0 | Plain clone (only `02f22ca`), no custom work. |
+| [`sthompsonjr/Endless-FxPatchSDK`](https://github.com/sthompsonjr/Endless-FxPatchSDK) | 94 commits, no license, last 2026-07-11: unchanged since the last walk | See [`sthompsonjr-wdf.md`](sthompsonjr-wdf.md). |
+| [`xavier-andrade/FxPatchSDK-NAMa2`](https://github.com/xavier-andrade/FxPatchSDK-NAMa2) | 20 commits, MIT, last 2026-11-30 | **New, most useful.** A neural amp model on the pedal, with probe patches and hardware readings. |
+| [`adofito/FxPatchSDK-NAMa2`](https://github.com/adofito/FxPatchSDK-NAMa2) | the above plus 1 | Adds stereo variants (2026-12-08). |
+| [`andybalham/FxPatchSDK`](https://github.com/andybalham/FxPatchSDK) | 2 commits, MIT | Unchanged since 2026-03-22. Source of our VST3 idea. |
+| [`sandroidmusic/FxPatchSDK`](https://github.com/sandroidmusic/FxPatchSDK) | 1 commit, MIT | Adds a WASM `.endless` build target. |
+| [`TapeLifeMuziq/FxPatchSDK`](https://github.com/TapeLifeMuziq/FxPatchSDK) | 1 commit, MIT | Footswitch bypass on the example bitcrusher. |
+| `wdt9b6vnwk-comets/TestFxPatchSDK` | 1 commit | A GitHub Actions workflow that builds the `.endl`. |
+| [`rveitch/FxPatchSDKReferenceFork`](https://github.com/rveitch/FxPatchSDKReferenceFork) | none | A snapshot of **this repo** as of 2026-08-23. |
+| `johnnyclem`, `scarlton`, `srinitude` | none | Plain clones. |
 
-The two "no own work" clones (`johnnyclem`, `scarlton`) are listed only so a
-future walk does not re-investigate them from scratch.
-
-A separate non-SDK project deserves a one-line mention so a search for
-"FxPatchSDK" or "endless" does not surface it as a fork: `Everplay-Tech/endless-surfer`
-was a TypeScript ecosystem/forge project, not a C++ patch fork — see the
-changes section below for its (and its parent repo's) removal.
+Gone since earlier walks: `Everplay-Tech/FxPatchSDK` and
+`Everplay-Tech/endless-surfer` were deleted, and `klausmobi32/FxPatchSDK` is an
+empty repository that is no longer linked as a fork.
 
 ### Non-fork implementations
 
@@ -148,35 +141,50 @@ alongside the fork network:
   its README). Neither is Endless-SDK-relevant; noted here so a future walk
   doesn't need to re-check the org's repo list from scratch.
 
-## Changes since the 2026-06-13 walk
+## Changes since the 2026-06-14 walk
 
-This section is a delta only — the material above already reflects these
-changes; this section is where the "what moved and when" record lives.
+### Hardware readings from the NAM forks
 
-- **`sthompsonjr/Endless-FxPatchSDK` resumed development.** Total commit
-  count 79→94 (own commits ~74→89) — see
-  [`sthompsonjr-wdf.md`](sthompsonjr-wdf.md) for the full delta (new
-  DC-2/TriDimension circuit family, `dsp/`/`wdf/` file counts, LICENSE
-  status unchanged).
-- **`sandroidmusic/FxPatchSDK` appeared** — new fork, created 2026-07-05, 1
-  own commit ("feat: add wasm / .endless compilation support").
-- **`Everplay-Tech/FxPatchSDK` was deleted.** The repo now 404s; the
-  `Everplay-Tech` account's repo list shows only one unrelated project
-  (`aimanac-cli`, a Python CLI, last updated 2026-08-08). Its companion
-  project `Everplay-Tech/endless-surfer` (the TypeScript ecosystem/forge
-  project mentioned above) was **also deleted** — Everplay-Tech appears to
-  have pivoted away from Endless-related work entirely.
-- **`klausmobi32/FxPatchSDK` is no longer fork-linked.** The repo still
-  exists and is still empty, but upstream's `/network/members` fork list no
-  longer includes it, and a direct check reports it is "not marked as a
-  fork" of `polyend/FxPatchSDK`. Whether it was explicitly un-forked,
-  deleted-and-recreated independently, or this is a stale listing artifact
-  is not determinable from the outside. Net effect on the fork count: this
-  repo's removal from the network offsets `sandroidmusic`'s addition and
-  `Everplay-Tech`'s deletion, landing back at six forks total (see table
-  above).
-- Upstream, `andybalham`, `johnnyclem`, and `scarlton` were re-checked and
-  are confirmed unchanged.
+`xavier-andrade` is the original; `adofito` forks its work. The readings are
+tabulated in
+[`cycle-budget.md`](../cycle-budget.md#third-party-hardware-readings). They
+contradicted our ~30-cycle cache-miss estimate and our STM32-style name for the
+memory controller, both now corrected. The reported model costs are 59 % CPU for
+one A2-Lite model with float history and 40 % with half floats, so two models
+do not fit. Their README also warns against downloading a `.endl` straight onto
+the `ENDLESS` drive, because a partly written file gets loaded.
+
+Setup steps, the engine's cost and what adopting it would take are in
+[`nam-on-endless.md`](nam-on-endless.md).
+
+### Other new projects (not forks)
+
+| Project | What it is |
+| --- | --- |
+| [`rveitch/polyend-endless-effects`](https://github.com/rveitch/polyend-endless-effects) (MIT) | A Juno-style chorus with careful platform and validation notes. Its newest notes say the committed source does not compile. |
+| [`mgabathuler/endless-fx-lab`](https://github.com/mgabathuler/endless-fx-lab) (MIT) | SDK submodule, build and validate tooling, offline WAV renderer, a reverb effect. |
+| [`camilolandau/polyend-endless-effects`](https://github.com/camilolandau/polyend-endless-effects) (MIT) | Delay, preamp and tremolo effects. |
+| [`matteliot/endlessNam`](https://github.com/matteliot/endlessNam) (MIT) | Neural amp modelling in Rust; not yet measured on hardware. |
+| [`gghub1981/endless-librarian`](https://github.com/gghub1981/endless-librarian) (MIT) | macOS web app that manages plates and copies them to the pedal. |
+| [`ceejbot/endless-rs`](https://github.com/ceejbot/endless-rs) (MIT) | Now v0.2.0. Fixes uninitialised-memory access after an ABI version mismatch; our C++ wrapper builds its patch on first use and was not changed. |
+
+Ideas worth taking, none taken yet:
+
+- **Validation:** vary the block size in host tests, note the pedal's global Mix
+  setting with any capture, and keep a hardware checklist
+  (`rveitch/polyend-endless-effects`, `docs/validation.md`).
+- **A self-timing safety trip** for CPU-heavy experiments (NAM forks).
+- **Offline WAV rendering** to hear a patch without a DAW (`endless-fx-lab`).
+
+### Controls, reported second-hand
+
+`rveitch/polyend-endless-effects` cites Polyend's Quick Start Guide 1.0: the
+right footswitch is bypass; holding it while turning the knobs adjusts Input,
+Output and Mix; and holding the left or right footswitch at power-on selects
+mono or stereo input. **Not verified here:** the guide's host is outside this
+session's allowed network. Confirm against the guide before moving this into
+[`endless-reference.md`](../endless-reference.md), which currently says the
+second footswitch is undocumented.
 
 ### `andybalham/FxPatchSDK`
 
@@ -203,16 +211,16 @@ Nothing else in `andybalham` needs adopting. The VST3 idea is the takeaway.
 
 ## Where this fork stands
 
-For perspective: among the six forks, this one (`edonahue`) is the most
-documentation- and tooling-complete — fourteen documented effects, validation scripts,
-circuit-to-DSP playbooks, and per-patch walkthroughs. `sthompsonjr` has the broader
-reusable WDF/DSP *library*; this fork has the deeper authoring *process*. The two
-forks are strong in different dimensions, which is why the comparison docs treat
-`sthompsonjr` as an idea source rather than a merge target.
+This one (`edonahue`) remains the most documentation- and tooling-complete fork
+seen: fourteen documented effects, validation scripts, circuit-to-DSP playbooks
+and per-patch walkthroughs. `sthompsonjr` has the broader WDF/DSP library. The
+NAM forks are ahead of us in one respect: they have measured the hardware and we
+have not.
 
 ## References
 
 - [`sthompsonjr-wdf.md`](sthompsonjr-wdf.md) — deep-dive on the `sthompsonjr` fork
+- [`nam-on-endless.md`](nam-on-endless.md) — notes on the neural amp forks
 - [`docs/vst-host-plan.md`](../vst-host-plan.md) — plan to adopt the VST3 audition idea
 - [`docs/endless-reference.md`](../endless-reference.md) — SDK reference, incl. known limitations
 - <https://github.com/polyend/FxPatchSDK> — upstream

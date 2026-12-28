@@ -399,7 +399,7 @@ A rough mental model of cost on Cortex-M7 single precision:
 | `sinf`, `cosf`, `tanhf` | ~50–100 cycles |
 | `powf`, `expf`, `logf` | ~80–150 cycles |
 | L1 hit memory load | ~3 cycles |
-| Cache-miss load (delay buffer past a few kB) | ~30+ cycles |
+| Cache-miss load, external RAM, per 32-byte line | ~186 cycles (third-party reading, [see below](#6-cpu-budget-intuition)) |
 
 ### What the platform's own patches do about transcendentals
 
@@ -489,14 +489,14 @@ A few practical consequences:
   doesn't fit in on-chip SRAM alongside the ~512 KB patch-image region
   (`internal/patch_imx.ld`'s single `RAM` region) on any Cortex-M7
   variant — the linker-script math only works if the working buffer is
-  backed by external SDRAM/PSRAM through the M7's FMC controller. That
+  backed by external SDRAM/PSRAM through an external memory controller. That
   makes a 100 ms delay's read (~4800 samples from the write head) a trip
   off-chip, not just a same-chip cache miss: external-RAM access latency
   is a materially bigger cliff than an on-chip cache miss, even before
-  accounting for the FMC's own row-open/refresh overhead on a cold
-  access. This is inference from the linker script and Cortex-M7 SRAM
-  capacities, not a measurement — no cycle data exists yet (see
-  `docs/cycle-budget.md`) — but it sharpens "plan delay-heavy patches
+  accounting for row-open/refresh overhead on a cold access. This repo has
+  not measured it, but a third party has: about 186 cycles per missed line
+  on one pedal (see
+  [`cycle-budget.md`](cycle-budget.md#third-party-hardware-readings)). That sharpens "plan delay-heavy patches
   around the cache" into "budget real headroom for an off-chip round
   trip": do not feed three independent long delay lines from one block,
   and treat a long delay line's read as the most expensive individual

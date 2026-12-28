@@ -1,14 +1,9 @@
 # `sthompsonjr/Endless-FxPatchSDK` WDF Comparison
 
-**Last surveyed:** 2026-06-14 — see [Changes In The Fork Since Last Investigation](#changes-in-the-fork-since-last-investigation)
-for the most recent delta. The 2026-06-14 walk found the fork **active again**
-after a five-week gap: it shipped a new Boss DC-2 Dimension-style stereo
-chorus circuit family. LICENSE status is unchanged (still none), so this
-remains study material, not a code source. Live GitHub data reflected commit
-timestamps past this session's own stated "today"; findings below are dated
-precisely as GitHub reports them rather than reconciled — see
-[`upstream-and-forks.md`](upstream-and-forks.md) for the same note in
-fuller context.
+**Last surveyed:** 2026-12-28. `master` is at `c460561` (2026-07-11), 94 commits,
+the same work the 2026-06-14 walk recorded. There is still no license file or
+license text, so this remains study material, not a code source. For that walk's
+delta see [Changes In The Fork Since Last Investigation](#changes-in-the-fork-since-last-investigation).
 
 This note evaluates whether the `sthompsonjr/Endless-FxPatchSDK` fork should change how
 this repo authors Polyend Endless effects. The focus is practical: which ideas are worth
@@ -98,11 +93,34 @@ This section is a delta only. The earlier survey (captured by the rest of this d
 remains the baseline; what follows is what landed on the fork's `master` over the last
 five walks (2026-04-27, 2026-05-01, 2026-05-18, 2026-06-13, and 2026-06-14).
 
+### 2026-12-28 walk: no new commits, two source findings
+
+**`dsp/StateVariableFilter.h` has too little damping.** Its highpass solve uses
+`k*s2` where the standard trapezoidal SVF needs `(k+g)*s2`, with
+`g = tan(pi*f/fs)` and `k = 1/Q`. From our own model of the recursion, not from
+running their code: the band-pass peak stays on the requested frequency, but the
+effective Q is `1/(1/Q - g)`. A request for Q 10 at 1 kHz gives a peak gain of
+29. Their clamp `g <= 0.999/Q` keeps it from diverging, at the price of capping
+cutoff (a 5 kHz request at Q 10 peaks near 1.5 kHz) and leaving the filter on
+the edge of oscillation there. Only their filter test uses the class; no patch
+does.
+
+**Clock speed conflict.** `PatchImpl_DeluxeMemoryMan.cpp` and
+`PatchImpl_TriDimension.cpp` state a measured 528 MHz (11,000 cycles per
+sample), with no method shown. The NAM forks report 720 MHz read from the
+clock registers (see
+[`cycle-budget.md`](../cycle-budget.md#third-party-hardware-readings)). This
+repo has measured neither.
+
+**Unverified:** their wah model varies only the resistance in series with a
+fixed 0.5 H and 47 nF tank, so the sweep may mostly change damping and not peak
+frequency. This is read from the topology and was not simulated.
+
 ### 2026-06-14 walk — fork resumed; new DC-2/TriDimension stereo-chorus family
 
 After the ~5-week gap the 2026-06-13 walk found, the fork picked back up:
 total commit count is now **94** (was 79 — see
-[`upstream-and-forks.md`](upstream-and-forks.md#changes-since-the-2026-06-13-walk)
+[`upstream-and-forks.md`](upstream-and-forks.md)
 for the network-wide summary), with the newest commit merging PR #37,
 "TriDimension Session 6: full test harness, benchmark, docs sync." PRs
 #31–#37 build a new circuit family modeled on the Boss DC-2 Dimension

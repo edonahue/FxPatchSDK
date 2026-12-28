@@ -53,12 +53,80 @@ covered the 9.6 MB working buffer's capacity (`Patch::kWorkingBufferSize`
 = 2,400,000 floats) regardless. The math from the section above —
 512 KB patch image + 9.6 MB working buffer exceeding any single Cortex-M7
 variant's on-chip SRAM — points to the working buffer being backed by
-external SDRAM/PSRAM via the M7's FMC controller. See
+external SDRAM/PSRAM through an external memory controller. See
 [`patch-authoring-best-practices.md`'s §6 delay-line-cost bullet](patch-authoring-best-practices.md)
 for what that means for delay-heavy patches: an off-chip access is a
 materially bigger latency cliff than a same-chip cache/TCM miss would have
 been, and a real cycle-count measurement (see below) is the only way to
 turn that inference into a number.
+
+## Third-party hardware readings
+
+None of these were measured by this repo, so they stay out of the measurement
+table. They come from the `CLAUDE.md` of
+[`xavier-andrade/FxPatchSDK-NAMa2`](https://github.com/xavier-andrade/FxPatchSDK-NAMa2)
+(MIT), read on 2026-12-28. Its author reports them from one pedal in November
+2026, firmware version not recorded, with probe sources under `examples/`.
+
+| Item | Reported |
+| --- | --- |
+| Chip | NXP i.MX RT1050, Cortex-M7 r1p1, running at 720 MHz (15,000 cycles per sample) |
+| `processAudio` block | 128 samples, called from an interrupt |
+| Patch image, data, working buffer | external RAM at `0x80000000`, cached |
+| Caches | 32 KB data (4-way) and 32 KB instruction (2-way), 32-byte lines |
+| Cache miss to external RAM | about 186 cycles per line (one probe read 89, unexplained) |
+| Overload | somewhere above 85-90 % CPU the pedal locks until unplugged |
+| Cycle counter | patches run privileged; DWT `CYCCNT` can be enabled and read |
+
+The clock figure is disputed: the `sthompsonjr` fork states a measured 528 MHz
+(11,000 cycles per sample) without showing a method. Budget against the lower
+figure until this repo has its own reading.
+
+Two consequences. A patch can time itself and report on the LED, so no debug
+probe is needed. And an experimental patch should bypass its own heavy path
+when a call runs long.
+
+## Measuring on the pedal with the LED
+
+No debug probe needed. This builds a measurement version of any effect:
+
+```
+scripts/build_profiler.sh effects/wah.cpp
+```
+
+Copy `build/profiler/wah/profile_wah.endl` to the pedal. It sounds and controls
+like the effect, but the LED blinks numbers instead of showing the mode. The
+effect source is not edited; the linker routes the SDK wrapper through
+[`tests/profiler/cycle_profiler.h`](../tests/profiler/cycle_profiler.h).
+**The logic is host-tested and the ARM builds link, but it has not been run on a
+pedal.**
+
+A readout takes under a minute and repeats. A digit is that many short blinks,
+and zero is one long blink.
+
+| LED | Meaning |
+| --- | --- |
+| dim cyan, held | start of a readout |
+| beige, three digits | measured clock in MHz |
+| blue, light green | average load, percent |
+| magenta, light yellow | peak load, percent |
+| solid red | four blocks in a row over 85 %: effect off, dry signal passes, press the footswitch to retry |
+| solid dark red | the cycle counter is not running |
+
+How to take a reading:
+
+1. Read the clock first. `720` or `528` would settle the disputed figure above.
+   Any other number means the counter or the method is not behaving as assumed,
+   so do not trust the percentages.
+2. Set the knobs, play, and wait for the **next** full readout: each one
+   describes the period before it.
+3. Press the footswitch to measure another mode. The figures restart.
+4. Keep the effect switched on. If bypass stops `processAudio`, the readout
+   freezes.
+
+Cycles per sample are `load x clock / 48000`. The figures cover `processAudio`
+only, include any interrupt that lands inside it, and stop at 99 %. Record them
+in the tables below with the firmware version.
 
 ## What we measure today
 
